@@ -6,6 +6,16 @@
 #include <string>
 #include <iostream>
 
+namespace jul_debug {
+    void print(const std::string d) {
+#ifdef DEBUG
+        std::cout <<  __FILE__ << ": " << __LINE__ << " " << __func__ << "(): " << d << std::endl;
+#else
+        (void) d;
+#endif
+    }
+}
+
 namespace jul {
 
 typedef enum Parameter {
@@ -33,7 +43,7 @@ int main(int argc, char** argv) {
     jul::parameter_map_t parameters;
     (void) parseArguments(argc, argv, parameters);
 
-    if (SDL_Init(SDL_INIT_VIDEO) != 0) {
+    if(SDL_Init(SDL_INIT_VIDEO) != 0) {
         std::fprintf(stderr, "SDL_Init: %s\n", SDL_GetError());
         return -1;
     }
@@ -41,8 +51,12 @@ int main(int argc, char** argv) {
     SDL_Window* win = SDL_CreateWindow("newrl", 
                                        SDL_WINDOWPOS_CENTERED,
                                        SDL_WINDOWPOS_CENTERED,
-                                       800, 600,
+                                       1200, 960,
                                        SDL_WINDOW_OPENGL | SDL_WINDOW_BORDERLESS);
+    if(!win) {
+        jul_debug::print("SDL Error: " + std::string(SDL_GetError()));
+        return -1;
+    }
     SDL_Renderer* ren = SDL_CreateRenderer(win, -1,
             SDL_RENDERER_SOFTWARE| SDL_RENDERER_PRESENTVSYNC);
 
