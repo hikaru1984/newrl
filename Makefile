@@ -1,4 +1,4 @@
-TARGET = cardrl
+TARGET = newrl
 
 CC := g++
 CFLAGS := -O0 -std=c++23 -Wall -Wextra -Wno-unused-variable -Wno-unused-parameter -pedantic
@@ -18,4 +18,4 @@ $(TARGET): $(OBJ)
 	$(CC) $(CFLAGS) -c $< -o $@
 
 clean:
-	rm -f *.o cardrl
+	rm -f *.o $(TARGET)
