@@ -1,7 +1,7 @@
 TARGET = cardrl
 
 CC := g++
-CFLAGS := -O0 -std=c++23 -Wall -Wextra -Wno-unused-variable -Wunused-parameter -pedantic
+CFLAGS := -O0 -std=c++23 -Wall -Wextra -Wno-unused-variable -Wno-unused-parameter -pedantic
 CFLAGS += $(shell pkg-config --cflags sdl2)
 LDLIBS := $(shell pkg-config --libs sdl2)
 
