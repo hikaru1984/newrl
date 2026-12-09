@@ -65,7 +65,8 @@ int main(int argc, char** argv) {
     int win_w = 0, win_h = 0;
     SDL_GetWindowSize(win, &win_w, &win_h);
     newrl::Scene scene(win_w, win_h);
-    scene.setFloorColor(newrl::Scene::size_x / 2, newrl::Scene::size_y / 2, 0, newrl::COLOR_CELCRI);
+    int cx = newrl::Scene::size_x / 2, cy = newrl::Scene::size_y / 2;
+    scene.setFloorColor(cx, cy, 0, newrl::COLOR_CELCRI);
 
     SDL_Event e;
 
@@ -76,11 +77,33 @@ int main(int argc, char** argv) {
                 case SDL_QUIT:
                     run = false;
                     break;
-                case SDL_KEYDOWN:
-                    if(e.key.keysym.scancode == SDL_SCANCODE_Q) {
-                        run = false;
+                case SDL_KEYDOWN: {
+                    int nx = cx, ny = cy;
+                    switch(e.key.keysym.scancode) {
+                        case SDL_SCANCODE_Q:
+                            run = false;
+                            break;
+                        case SDL_SCANCODE_W:
+                            ++ny;
+                            break;
+                        case SDL_SCANCODE_S:
+                            --ny;
+                            break;
+                        case SDL_SCANCODE_A:
+                            --nx;
+                            break;
+                        case SDL_SCANCODE_D: ++nx;
+                            break;
+                        default:
+                            break;
+                    }
+                    if((nx != cx || ny != cy) && scene.setFloorColor(nx, ny, 0, newrl::COLOR_CELCRI)) {
+                        scene.setFloorColor(cx, cy, 0, newrl::COLOR_DEFAULT_FLOOR);
+                        cx = nx;
+                        cy = ny;
                     }
                     break;
+                }
                 default:
                     break;
             }
