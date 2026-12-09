@@ -1,7 +1,5 @@
 #include "SDL2/SDL_pixels.h"
 #include "config.hpp"
-#include <memory>
-#include <vector>
 #include "cell.hpp"
 
 namespace newrl {
@@ -22,8 +20,6 @@ namespace newrl {
 
     Cell::Cell(int x, int y, int z) :
         w(CELL_DEFAULT_W), h(CELL_DEFAULT_H),
-        origin({x, y, z}) {
-        walls = std::vector<std::unique_ptr<surface_t>>(6);
-        };
+        origin({x, y, z}) {};
 
 }

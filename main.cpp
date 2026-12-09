@@ -45,7 +45,7 @@ int main(int argc, char** argv) {
     SDL_Window* win = SDL_CreateWindow("newrl", 
                                        SDL_WINDOWPOS_CENTERED,
                                        SDL_WINDOWPOS_CENTERED,
-                                       newrl::SCREEN_H, newrl::SCREEN_W,
+                                       newrl::SCREEN_W, newrl::SCREEN_H,
                                        SDL_WINDOW_OPENGL | SDL_WINDOW_BORDERLESS);
     if(!win) {
         std::fprintf(stderr, "SDL_CreateWindow: %s\n", SDL_GetError());

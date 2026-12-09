@@ -1,7 +1,6 @@
 #ifndef CELL_HPP
 #define CELL_HPP
 
-#include <vector>
 #include <memory>
 #include <SDL2/SDL_pixels.h>
 #include "config.hpp"
@@ -59,7 +58,7 @@ namespace newrl {
     typedef class Cell {
     public:
         const int w, h;
-        std::vector<std::unique_ptr<surface_t>> walls;
+        std::unique_ptr<surface_t> walls[6];
         point_t origin;
         Cell(int x, int y, int z);
     } cell_t;

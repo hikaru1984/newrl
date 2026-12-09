@@ -4,8 +4,8 @@
 #include <SDL2/SDL_pixels.h>
 
 namespace newrl {
-    const int SCREEN_W = 960;
-    const int SCREEN_H = 1280;
+    const int SCREEN_H = 960;
+    const int SCREEN_W = 1280;
     const int SCREEN_MARGIN_V = 160;
 
     const int CELL_DEFAULT_W = 40;
