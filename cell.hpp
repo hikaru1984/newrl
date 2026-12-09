@@ -26,6 +26,19 @@ namespace newrl {
         ORIENTATION_DEFAULT = 255,
     } orientation_t;
 
+    typedef enum LineStyle {
+        LINE_NONE,
+        LINE_SOLID,
+        LINE_DASHED,
+        LINE_DOTTED,
+    } line_style_t;
+
+    typedef enum Opacity : Uint8 {
+        OPACITY_FULL = 255,
+        OPACITY_HIGH = 204,
+        OPACITY_HALF = 128,
+    } opacity_t;
+
 /*
  * The shape of a cell:
  *
@@ -52,6 +65,8 @@ namespace newrl {
         orientation_t orientation;
         SDL_Color c;
         material_t material;
+        line_style_t line;
+        opacity_t opacity;
         Surface(int x, int y, int z, orientation_t orientation);
     } surface_t;
 
@@ -63,6 +78,8 @@ namespace newrl {
         SDL_Color floor_color;
         void* objects[CELL_MAX_OBJECTS];
         int object_count;
+        line_style_t line;
+        opacity_t opacity;
         Cell(int x, int y, int z);
     } cell_t;
 

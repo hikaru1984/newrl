@@ -1,6 +1,7 @@
 #include <SDL2/SDL.h>
 #include <SDL2/SDL_events.h>
 #include <SDL2/SDL_render.h>
+#include <SDL2/SDL_scancode.h>
 #include <SDL2/SDL_video.h>
 #include <map>
 #include <string>
@@ -61,12 +62,14 @@ int main(int argc, char** argv) {
         SDL_Quit();
         return -1;
     }
+    SDL_SetRenderDrawBlendMode(newrl::Scene::ren, SDL_BLENDMODE_BLEND);
 
     int win_w = 0, win_h = 0;
     SDL_GetWindowSize(win, &win_w, &win_h);
     newrl::Scene scene(win_w, win_h);
     int cx = newrl::Scene::size_x / 2, cy = newrl::Scene::size_y / 2;
     scene.setFloorColor(cx, cy, 0, newrl::COLOR_CELCRI);
+    scene.setCellBoundary(cx, cy, 0, newrl::LINE_DOTTED, newrl::OPACITY_HALF);
 
     SDL_Event e;
 
@@ -84,21 +87,28 @@ int main(int argc, char** argv) {
                             run = false;
                             break;
                         case SDL_SCANCODE_W:
-                            ++ny;
-                            break;
-                        case SDL_SCANCODE_S:
-                            --ny;
-                            break;
-                        case SDL_SCANCODE_A:
+                        case SDL_SCANCODE_UP:
                             --nx;
                             break;
-                        case SDL_SCANCODE_D: ++nx;
+                        case SDL_SCANCODE_S:
+                        case SDL_SCANCODE_DOWN:
+                            ++nx;
+                            break;
+                        case SDL_SCANCODE_A:
+                        case SDL_SCANCODE_LEFT:
+                            --ny;
+                            break;
+                        case SDL_SCANCODE_D:
+                        case SDL_SCANCODE_RIGHT:
+                            ++ny;
                             break;
                         default:
                             break;
                     }
                     if((nx != cx || ny != cy) && scene.setFloorColor(nx, ny, 0, newrl::COLOR_CELCRI)) {
                         scene.setFloorColor(cx, cy, 0, newrl::COLOR_DEFAULT_FLOOR);
+                        scene.setCellBoundary(nx, ny, 0, newrl::LINE_DOTTED, newrl::OPACITY_HALF);
+                        scene.setCellBoundary(cx, cy, 0, newrl::LINE_NONE, newrl::OPACITY_FULL);
                         cx = nx;
                         cy = ny;
                     }

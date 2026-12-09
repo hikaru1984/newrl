@@ -8,7 +8,9 @@ namespace newrl {
         origin({x, y, z}),
         orientation(orientation),
         c(COLOR_DEFAULT_NONE),
-        material(MATERIAL_DEFAULT_NONE) {
+        material(MATERIAL_DEFAULT_NONE),
+        line(LINE_SOLID),
+        opacity(OPACITY_FULL) {
             if(orientation == ORIENTATION_HORIZONTAL) {
                 l1 = CELL_DEFAULT_W;
                 l2 = CELL_DEFAULT_W;
@@ -23,6 +25,8 @@ namespace newrl {
         origin({x, y, z}),
         floor_color(COLOR_DEFAULT_FLOOR),
         objects{},
-        object_count(0) {};
+        object_count(0),
+        line(LINE_NONE),
+        opacity(OPACITY_FULL) {};
 
 }

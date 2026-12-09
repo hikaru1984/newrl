@@ -65,28 +65,79 @@ namespace newrl {
         cell.walls[index]->c = c;
     }
 
-    void Scene::drawSurface(const surface_t& surface) const {
+    void Scene::drawSurface(const surface_t& surface) {
         point_t space[4];
         corners(surface, space);
-        SDL_FPoint pts[5];
+        SDL_FPoint pts[4];
         for (size_t i = 0; i < 4; ++i)
             pts[i] = projection(space[i], screen_origin);
-        pts[4] = pts[0];
 
         SDL_Vertex v[4];
         for (size_t i = 0; i < 4; ++i)
             v[i] = { pts[i], surface.c, {0.0f, 0.0f} };
         const int index[6] = {0, 1, 2, 0, 2, 3};
         SDL_RenderGeometry(ren, nullptr, v, 4, index, 6);
+    }
 
-        if (surface.orientation != ORIENTATION_HORIZONTAL)
+    void Scene::drawBoundary(const surface_t& surface) {
+        if (surface.orientation != ORIENTATION_HORIZONTAL || surface.line == LINE_NONE)
             return;
-        SDL_SetRenderDrawColor(ren,
-                COLOR_DEFAULT_GREY.r,
-                COLOR_DEFAULT_GREY.g,
-                COLOR_DEFAULT_GREY.b,
-                COLOR_DEFAULT_GREY.a);
-        SDL_RenderDrawLinesF(ren, pts, 5);
+        point_t space[4];
+        corners(surface, space);
+        SDL_FPoint pts[5];
+        for (size_t i = 0; i < 4; ++i)
+            pts[i] = projection(space[i], screen_origin);
+        pts[4] = pts[0];
+        drawEdges(pts, pts + 1, COLOR_DEFAULT_GREY, surface.line, surface.opacity);
+    }
+
+    void Scene::drawBoundary(const cell_t& cell) {
+        if (cell.line == LINE_NONE)
+            return;
+        const int x = cell.origin.x * cell.w;
+        const int y = cell.origin.y * cell.w;
+        const int z = cell.origin.z * cell.h;
+        const point_t space[4] = {{x, y, z}, {x + cell.w, y, z}, {x + cell.w, y + cell.w, z}, {x, y + cell.w, z}};
+        SDL_FPoint base[4], top[5];
+        for (size_t i = 0; i < 4; ++i) {
+            base[i] = projection(space[i], screen_origin);
+            top[i] = {base[i].x, base[i].y - static_cast<float>(cell.h)};
+        }
+        top[4] = top[0];
+        drawEdges(base, top, COLOR_ANTHRACITE, cell.line, cell.opacity);
+        drawEdges(top, top + 1, COLOR_ANTHRACITE, cell.line, cell.opacity);
+    }
+
+    void Scene::drawEdges(const SDL_FPoint a[4], const SDL_FPoint b[4], SDL_Color c, line_style_t line, opacity_t opacity) {
+        SDL_SetRenderDrawColor(ren, c.r, c.g, c.b, opacity);
+        switch (line) {
+            case LINE_SOLID:
+                for (size_t i = 0; i < 4; ++i)
+                    SDL_RenderDrawLineF(ren, a[i].x, a[i].y, b[i].x, b[i].y);
+                break;
+            case LINE_DASHED:
+                for (size_t i = 0; i < 4; ++i) {
+                    const float dx = (b[i].x - a[i].x) / LINE_DASH_PARTS;
+                    const float dy = (b[i].y - a[i].y) / LINE_DASH_PARTS;
+                    for (int j = 0; j < LINE_DASH_PARTS; j += 2)
+                        SDL_RenderDrawLineF(ren, a[i].x + dx * j, a[i].y + dy * j,
+                                a[i].x + dx * (j + 1), a[i].y + dy * (j + 1));
+                }
+                break;
+            case LINE_DOTTED: {
+                SDL_FPoint dots[4 * LINE_DOT_PARTS];
+                for (size_t i = 0; i < 4; ++i) {
+                    const float dx = (b[i].x - a[i].x) / LINE_DOT_PARTS;
+                    const float dy = (b[i].y - a[i].y) / LINE_DOT_PARTS;
+                    for (int j = 0; j < LINE_DOT_PARTS; ++j)
+                        dots[i * LINE_DOT_PARTS + j] = { a[i].x + dx * j, a[i].y + dy * j };
+                }
+                SDL_RenderDrawPointsF(ren, dots, 4 * LINE_DOT_PARTS);
+                break;
+            }
+            default:
+                break;
+        }
     }
 
     Scene::Scene(int screen_w, int screen_h) {
@@ -118,12 +169,6 @@ namespace newrl {
         return &cells[(x * size_y + y) * size_z + z];
     }
 
-    const cell_t* Scene::at(int x, int y, int z) const {
-        if (x < 0 || x >= size_x || y < 0 || y >= size_y || z < 0 || z >= size_z)
-            return nullptr;
-        return &cells[(x * size_y + y) * size_z + z];
-    }
-
     bool Scene::setFloorColor(int x, int y, int z, SDL_Color c) {
         cell_t* cell = at(x, y, z);
         if (!cell)
@@ -134,14 +179,39 @@ namespace newrl {
         return true;
     }
 
-    void Scene::draw() const {
+    bool Scene::setBoundary(int x, int y, int z, line_style_t line, opacity_t opacity) {
+        cell_t* cell = at(x, y, z);
+        if (!cell || !cell->walls[0])
+            return false;
+        cell->walls[0]->line = line;
+        cell->walls[0]->opacity = opacity;
+        return true;
+    }
+
+    bool Scene::setCellBoundary(int x, int y, int z, line_style_t line, opacity_t opacity) {
+        cell_t* cell = at(x, y, z);
+        if (!cell)
+            return false;
+        cell->line = line;
+        cell->opacity = opacity;
+        return true;
+    }
+
+    void Scene::draw() {
         if (!ren) return;
         for (int x = 0; x < size_x; ++x)
             for (int y = size_y - 1; y >= 0; --y)
                 for (int z = 0; z < size_z; ++z) {
-                    const cell_t* cell = at(x, y, z);
+                    cell_t* cell = at(x, y, z);
                     for (int i : DRAW_ORDER)
                         if (cell->walls[i]) drawSurface(*cell->walls[i]);
+                }
+        for (int x = 0; x < size_x; ++x)
+            for (int y = size_y - 1; y >= 0; --y)
+                for (int z = 0; z < size_z; ++z) {
+                    cell_t* cell = at(x, y, z);
+                    if (cell->walls[0]) drawBoundary(*cell->walls[0]);
+                    drawBoundary(*cell);
                 }
     }
 }
