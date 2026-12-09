@@ -4,9 +4,11 @@
 #include <SDL2/SDL_video.h>
 #include <map>
 #include <string>
+#ifdef DEBUG
 #include <iostream>
+#endif
 
-namespace jul_debug {
+namespace newrl_debug {
     void print(const std::string d) {
 #ifdef DEBUG
         std::cout <<  __FILE__ << ": " << __LINE__ << " " << __func__ << "(): " << d << std::endl;
@@ -16,15 +18,15 @@ namespace jul_debug {
     }
 }
 
-namespace jul {
+namespace newrl {
 
 typedef enum Parameter {
     debug
 } parameter_t;
 
-typedef std::map<jul::parameter_t, std::string> parameter_map_t;
+typedef std::map<newrl::parameter_t, std::string> parameter_map_t;
 
-int parseArguments(int argc, char** argv, jul::parameter_map_t &parameters) {
+int parseArguments(int argc, char** argv, newrl::parameter_map_t &parameters) {
     int array_size = 0;
     if(argc > 1) {
         for(int i = 0; i < argc; i++) {
@@ -40,7 +42,7 @@ int parseArguments(int argc, char** argv, jul::parameter_map_t &parameters) {
 }
 
 int main(int argc, char** argv) {
-    jul::parameter_map_t parameters;
+    newrl::parameter_map_t parameters;
     (void) parseArguments(argc, argv, parameters);
 
     if(SDL_Init(SDL_INIT_VIDEO) != 0) {
@@ -51,14 +53,14 @@ int main(int argc, char** argv) {
     SDL_Window* win = SDL_CreateWindow("newrl", 
                                        SDL_WINDOWPOS_CENTERED,
                                        SDL_WINDOWPOS_CENTERED,
-                                       1200, 960,
+                                       1280, 960,
                                        SDL_WINDOW_OPENGL | SDL_WINDOW_BORDERLESS);
     if(!win) {
-        jul_debug::print("SDL Error: " + std::string(SDL_GetError()));
+        newrl_debug::print("SDL Error: " + std::string(SDL_GetError()));
         return -1;
     }
     SDL_Renderer* ren = SDL_CreateRenderer(win, -1,
-            SDL_RENDERER_SOFTWARE| SDL_RENDERER_PRESENTVSYNC);
+            SDL_RENDERER_SOFTWARE | SDL_RENDERER_PRESENTVSYNC);
 
     SDL_Event e;
 
