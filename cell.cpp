@@ -1,5 +1,6 @@
 #include "SDL2/SDL_pixels.h"
 #include "config.hpp"
+#include "debug.hpp"
 #include "cell.hpp"
 
 namespace newrl {

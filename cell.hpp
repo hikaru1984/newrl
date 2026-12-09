@@ -4,6 +4,8 @@
 #include <memory>
 #include <SDL2/SDL_pixels.h>
 #include "config.hpp"
+#include "point.hpp"
+#include "object.hpp"
 
 namespace newrl {
 
@@ -13,10 +15,6 @@ namespace newrl {
 
     const material_t MATERIAL_DEFAULT_NONE = {COLOR_DEFAULT_NONE};
     const material_t MATERIAL_AIR = {COLOR_DEFAULT_NONE};
-
-    typedef struct Point {
-        int x,y,z;
-    } point_t;
 
     typedef enum Orientation {
         ORIENTATION_NONE,
@@ -67,6 +65,7 @@ namespace newrl {
         material_t material;
         line_style_t line;
         opacity_t opacity;
+
         Surface(int x, int y, int z, orientation_t orientation);
     } surface_t;
 
@@ -76,10 +75,11 @@ namespace newrl {
         std::unique_ptr<surface_t> walls[6];
         point_t origin;
         SDL_Color floor_color;
-        void* objects[CELL_MAX_OBJECTS];
+        object_t objects[CELL_MAX_OBJECTS];
         int object_count;
         line_style_t line;
         opacity_t opacity;
+
         Cell(int x, int y, int z);
     } cell_t;
 
