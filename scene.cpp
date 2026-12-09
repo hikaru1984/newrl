@@ -98,7 +98,7 @@ namespace newrl {
 
         for (auto& cell : cells) {
             if (cell.origin.z == 0)
-                addSurface(cell, 0, COLOR_DEFAULT_FLOOR);
+                addSurface(cell, 0, cell.floor_color);
             if (cell.origin.x == 0)
                 addSurface(cell, 1, COLOR_DEFAULT_WALL_L);
             if (cell.origin.y == size_y - 1)
@@ -112,14 +112,36 @@ namespace newrl {
                           (screen_h - (above + below)) / 2.0f + above };
     }
 
+    cell_t* Scene::at(int x, int y, int z) {
+        if (x < 0 || x >= size_x || y < 0 || y >= size_y || z < 0 || z >= size_z)
+            return nullptr;
+        return &cells[(x * size_y + y) * size_z + z];
+    }
+
+    const cell_t* Scene::at(int x, int y, int z) const {
+        if (x < 0 || x >= size_x || y < 0 || y >= size_y || z < 0 || z >= size_z)
+            return nullptr;
+        return &cells[(x * size_y + y) * size_z + z];
+    }
+
+    bool Scene::setFloorColor(int x, int y, int z, SDL_Color c) {
+        cell_t* cell = at(x, y, z);
+        if (!cell)
+            return false;
+        cell->floor_color = c;
+        if (cell->walls[0])
+            cell->walls[0]->c = c;
+        return true;
+    }
+
     void Scene::draw() const {
         if (!ren) return;
         for (int x = 0; x < size_x; ++x)
             for (int y = size_y - 1; y >= 0; --y)
                 for (int z = 0; z < size_z; ++z) {
-                    const cell_t& cell = cells[(x * size_y + y) * size_z + z];
+                    const cell_t* cell = at(x, y, z);
                     for (int i : DRAW_ORDER)
-                        if (cell.walls[i]) drawSurface(*cell.walls[i]);
+                        if (cell->walls[i]) drawSurface(*cell->walls[i]);
                 }
     }
 }

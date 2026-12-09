@@ -65,6 +65,7 @@ int main(int argc, char** argv) {
     int win_w = 0, win_h = 0;
     SDL_GetWindowSize(win, &win_w, &win_h);
     newrl::Scene scene(win_w, win_h);
+    scene.setFloorColor(newrl::Scene::size_x / 2, newrl::Scene::size_y / 2, 0, newrl::COLOR_CELCRI);
 
     SDL_Event e;
 

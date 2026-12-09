@@ -21,6 +21,9 @@ namespace newrl {
         void drawSurface(const surface_t& s) const;
     public:
         Scene(int screen_w, int screen_h);
+        cell_t* at(int x, int y, int z);
+        const cell_t* at(int x, int y, int z) const;
+        bool setFloorColor(int x, int y, int z, SDL_Color c);
         void draw() const;
     };
 

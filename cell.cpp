@@ -20,6 +20,9 @@ namespace newrl {
 
     Cell::Cell(int x, int y, int z) :
         w(CELL_DEFAULT_W), h(CELL_DEFAULT_H),
-        origin({x, y, z}) {};
+        origin({x, y, z}),
+        floor_color(COLOR_DEFAULT_FLOOR),
+        objects{},
+        object_count(0) {};
 
 }

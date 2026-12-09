@@ -60,6 +60,9 @@ namespace newrl {
         const int w, h;
         std::unique_ptr<surface_t> walls[6];
         point_t origin;
+        SDL_Color floor_color;
+        void* objects[CELL_MAX_OBJECTS];
+        int object_count;
         Cell(int x, int y, int z);
     } cell_t;
 
