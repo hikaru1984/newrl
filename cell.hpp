@@ -4,17 +4,9 @@
 #include <vector>
 #include <memory>
 #include <SDL2/SDL_pixels.h>
-
-#define CELL_DEFAULT_W 40
-#define CELL_DEFAULT_H 80
+#include "config.hpp"
 
 namespace newrl {
-
-    const SDL_Color COLOR_DEFAULT_NONE = {0, 0, 0, 0};
-    const SDL_Color COLOR_DEFAULT_BLACK = {0, 0, 0, 255};
-    const SDL_Color COLOR_DEFAULT_GREY = {128, 128, 135, 255};
-    const SDL_Color COLOR_DEFAULT_FLOOR = {128, 128, 135, 200};
-    const SDL_Color COLOR_DEFAULT_WALL = {128, 128, 135, 128};
 
     typedef struct Material {
         SDL_Color c;
@@ -27,7 +19,7 @@ namespace newrl {
         int x,y,z;
     } point_t;
 
-    typedef enum {
+    typedef enum Orientation {
         ORIENTATION_NONE,
         ORIENTATION_HORIZONTAL,
         ORIENTATION_VERTICAL_X,
@@ -67,7 +59,7 @@ namespace newrl {
     typedef class Cell {
     public:
         const int w, h;
-        std::vector<std::shared_ptr<surface_t>> walls;
+        std::vector<std::unique_ptr<surface_t>> walls;
         point_t origin;
         Cell(int x, int y, int z);
     } cell_t;
