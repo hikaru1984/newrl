@@ -1,5 +1,5 @@
 #include "scene.hpp"
-
+#include "debug.hpp"
 #include "config.hpp"
 #include "cell.hpp"
 

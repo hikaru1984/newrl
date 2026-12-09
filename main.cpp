@@ -5,20 +5,10 @@
 #include <map>
 #include <string>
 #ifdef DEBUG
-#include <iostream>
+#include "debug.hpp"
 #endif
 #include "config.hpp"
 #include "scene.hpp"
-
-namespace newrl_debug {
-    void print(const std::string d) {
-#ifdef DEBUG
-        std::cout <<  __FILE__ << ": " << __LINE__ << " " << __func__ << "(): " << d << std::endl;
-#else
-        (void) d;
-#endif
-    }
-}
 
 namespace newrl {
 
