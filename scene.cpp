@@ -2,6 +2,8 @@
 #include "debug.hpp"
 #include "config.hpp"
 #include "cell.hpp"
+#include "object.hpp"
+#include "point.hpp"
 
 namespace newrl {
 
@@ -117,20 +119,20 @@ namespace newrl {
                 break;
             case LINE_DASHED:
                 for (size_t i = 0; i < 4; ++i) {
-                    const float dx = (b[i].x - a[i].x) / LINE_DASH_PARTS;
-                    const float dy = (b[i].y - a[i].y) / LINE_DASH_PARTS;
+                    const float dest_x = (b[i].x - a[i].x) / LINE_DASH_PARTS;
+                    const float dest_y = (b[i].y - a[i].y) / LINE_DASH_PARTS;
                     for (int j = 0; j < LINE_DASH_PARTS; j += 2)
-                        SDL_RenderDrawLineF(ren, a[i].x + dx * j, a[i].y + dy * j,
-                                a[i].x + dx * (j + 1), a[i].y + dy * (j + 1));
+                        SDL_RenderDrawLineF(ren, a[i].x + dest_x * j, a[i].y + dest_y * j,
+                                a[i].x + dest_x * (j + 1), a[i].y + dest_y * (j + 1));
                 }
                 break;
             case LINE_DOTTED: {
                 SDL_FPoint dots[4 * LINE_DOT_PARTS];
                 for (size_t i = 0; i < 4; ++i) {
-                    const float dx = (b[i].x - a[i].x) / LINE_DOT_PARTS;
-                    const float dy = (b[i].y - a[i].y) / LINE_DOT_PARTS;
+                    const float dest_x = (b[i].x - a[i].x) / LINE_DOT_PARTS;
+                    const float dest_y = (b[i].y - a[i].y) / LINE_DOT_PARTS;
                     for (int j = 0; j < LINE_DOT_PARTS; ++j)
-                        dots[i * LINE_DOT_PARTS + j] = { a[i].x + dx * j, a[i].y + dy * j };
+                        dots[i * LINE_DOT_PARTS + j] = { a[i].x + dest_x * j, a[i].y + dest_y * j };
                 }
                 SDL_RenderDrawPointsF(ren, dots, 4 * LINE_DOT_PARTS);
                 break;
@@ -163,38 +165,46 @@ namespace newrl {
                           (screen_h - (above + below)) / 2.0f + above };
     }
 
-    cell_t* Scene::at(int x, int y, int z) {
-        if (x < 0 || x >= size_x || y < 0 || y >= size_y || z < 0 || z >= size_z)
+    cell_t* Scene::at(point_t p) {
+        if (p.x < 0 || p.x >= size_x || p.y < 0 || p.y >= size_y || p.z < 0 || p.z >= size_z) {
+            debug_print("incorrect point");
             return nullptr;
-        return &cells[(x * size_y + y) * size_z + z];
+        }
+        return &cells[(p.x * size_y + p.y) * size_z + p.z];
     }
 
-    bool Scene::setFloorColor(int x, int y, int z, SDL_Color c) {
-        cell_t* cell = at(x, y, z);
-        if (!cell)
-            return false;
+    Uint8 Scene::setFloorColor(point_t p, SDL_Color c) {
+        cell_t* cell = at(p);
+        if (!cell) {
+            debug_print("cell doesn't exist");
+            return RESULT_ERR;
+        }
         cell->floor_color = c;
         if (cell->walls[0])
             cell->walls[0]->c = c;
-        return true;
+        return RESULT_OK;
     }
 
-    bool Scene::setBoundary(int x, int y, int z, line_style_t line, opacity_t opacity) {
-        cell_t* cell = at(x, y, z);
-        if (!cell || !cell->walls[0])
-            return false;
+    Uint8 Scene::setBoundary(point_t p, line_style_t line, opacity_t opacity) {
+        cell_t* cell = at(p);
+        if (!cell || !cell->walls[0]) {
+            debug_print("cell doesn't exist or doesn't have walls");
+            return RESULT_ERR;
+        }
         cell->walls[0]->line = line;
         cell->walls[0]->opacity = opacity;
-        return true;
+        return RESULT_OK;
     }
 
-    bool Scene::setCellBoundary(int x, int y, int z, line_style_t line, opacity_t opacity) {
-        cell_t* cell = at(x, y, z);
-        if (!cell)
-            return false;
+    Uint8 Scene::setCellBoundary(point_t p, line_style_t line, opacity_t opacity) {
+        cell_t* cell = at(p);
+        if (!cell) {
+            debug_print("cell doesn't exist");
+            return RESULT_ERR;
+        }
         cell->line = line;
         cell->opacity = opacity;
-        return true;
+        return RESULT_OK;
     }
 
     void Scene::draw() {
@@ -202,16 +212,58 @@ namespace newrl {
         for (int x = 0; x < size_x; ++x)
             for (int y = size_y - 1; y >= 0; --y)
                 for (int z = 0; z < size_z; ++z) {
-                    cell_t* cell = at(x, y, z);
+                    cell_t* cell = at({x, y, z});
                     for (int i : DRAW_ORDER)
                         if (cell->walls[i]) drawSurface(*cell->walls[i]);
                 }
         for (int x = 0; x < size_x; ++x)
             for (int y = size_y - 1; y >= 0; --y)
                 for (int z = 0; z < size_z; ++z) {
-                    cell_t* cell = at(x, y, z);
+                    cell_t* cell = at({x, y, z});
                     if (cell->walls[0]) drawBoundary(*cell->walls[0]);
                     drawBoundary(*cell);
                 }
+    }
+
+    Uint8 Scene::move(object_t* object, const point_t dest) {
+        const point_t source = object->position;
+        cell_t* source_cell = at(source);
+        cell_t* destination_cell = at(dest);
+
+        if(source_cell != nullptr) {
+            debug_print("source_cell is nullptr");
+            return RESULT_ERR;
+        }
+
+        if(destination_cell != nullptr) {
+            debug_print("destination_cell is nullptr");
+            return RESULT_ERR;
+        }
+
+        if(destination_cell == source_cell) {
+            debug_print("source_cell == destination_cell");
+            return RESULT_ERR;
+        }
+
+        if(destination_cell->object_count == CELL_MAX_OBJECTS) {
+            debug_print("destination_cell's object list is full");
+            return RESULT_ERR;
+        }
+
+        for(int i = 0; i < source_cell->object_count; i++ ) {
+            if(source_cell->objects[i] == object) {
+                source_cell->objects[i] = source_cell->objects[--source_cell->object_count];
+                destination_cell->objects[destination_cell->object_count++] = object;
+                object->position = dest;
+            }
+        }
+        return RESULT_OK;
+    }
+
+    void Scene::addCharacters() {
+    }
+
+    Scene::Scene() {
+        addCharacters();
     }
 }

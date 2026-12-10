@@ -1,6 +1,7 @@
 #ifndef CELL_HPP
 #define CELL_HPP
 
+#include <vector>
 #include <memory>
 #include <SDL2/SDL_pixels.h>
 #include "config.hpp"
@@ -75,7 +76,7 @@ namespace newrl {
         std::unique_ptr<surface_t> walls[6];
         point_t origin;
         SDL_Color floor_color;
-        object_t objects[CELL_MAX_OBJECTS];
+        object_t* objects[CELL_MAX_OBJECTS];
         int object_count;
         line_style_t line;
         opacity_t opacity;

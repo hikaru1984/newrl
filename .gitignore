@@ -32,4 +32,8 @@
 *.out
 *.app
 
+# Compiledb
+.cache
+compile_commands.json
+
 newrl

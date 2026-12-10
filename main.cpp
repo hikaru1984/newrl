@@ -1,3 +1,4 @@
+#include "cell.hpp"
 #include <SDL2/SDL.h>
 #include <SDL2/SDL_events.h>
 #include <SDL2/SDL_render.h>
@@ -67,9 +68,9 @@ int main(int argc, char** argv) {
     int win_w = 0, win_h = 0;
     SDL_GetWindowSize(win, &win_w, &win_h);
     newrl::Scene scene(win_w, win_h);
-    int cx = newrl::Scene::size_x / 2, cy = newrl::Scene::size_y / 2;
-    scene.setFloorColor(cx, cy, 0, newrl::COLOR_CELCRI);
-    scene.setCellBoundary(cx, cy, 0, newrl::LINE_DOTTED, newrl::OPACITY_HALF);
+    point_t current_pos = {newrl::Scene::size_x / 2, newrl::Scene::size_y / 2, 0};
+    scene.setFloorColor(current_pos, newrl::COLOR_CELCRI);
+    scene.setCellBoundary(current_pos, newrl::LINE_DOTTED, newrl::OPACITY_HALF);
 
     SDL_Event e;
 
@@ -81,36 +82,35 @@ int main(int argc, char** argv) {
                     run = false;
                     break;
                 case SDL_KEYDOWN: {
-                    int nx = cx, ny = cy;
+                    point_t new_pos = current_pos;
                     switch(e.key.keysym.scancode) {
                         case SDL_SCANCODE_Q:
                             run = false;
                             break;
                         case SDL_SCANCODE_W:
                         case SDL_SCANCODE_UP:
-                            --nx;
+                            --new_pos.x;
                             break;
                         case SDL_SCANCODE_S:
                         case SDL_SCANCODE_DOWN:
-                            ++nx;
+                            ++new_pos.x;
                             break;
                         case SDL_SCANCODE_A:
                         case SDL_SCANCODE_LEFT:
-                            --ny;
+                            --new_pos.y;
                             break;
                         case SDL_SCANCODE_D:
                         case SDL_SCANCODE_RIGHT:
-                            ++ny;
+                            ++new_pos.y;
                             break;
                         default:
                             break;
                     }
-                    if((nx != cx || ny != cy) && scene.setFloorColor(nx, ny, 0, newrl::COLOR_CELCRI)) {
-                        scene.setFloorColor(cx, cy, 0, newrl::COLOR_DEFAULT_FLOOR);
-                        scene.setCellBoundary(nx, ny, 0, newrl::LINE_DOTTED, newrl::OPACITY_HALF);
-                        scene.setCellBoundary(cx, cy, 0, newrl::LINE_NONE, newrl::OPACITY_FULL);
-                        cx = nx;
-                        cy = ny;
+                    if(current_pos != new_pos && scene.setFloorColor(new_pos, newrl::COLOR_CELCRI)) {
+                        scene.setFloorColor(current_pos, newrl::COLOR_DEFAULT_FLOOR);
+                        scene.setCellBoundary(new_pos, newrl::LINE_DOTTED, newrl::OPACITY_HIGH);
+                        scene.setCellBoundary(current_pos, newrl::LINE_NONE, newrl::OPACITY_FULL);
+                        current_pos = new_pos;
                     }
                     break;
                 }

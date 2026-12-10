@@ -4,13 +4,19 @@
 #include <SDL2/SDL_pixels.h>
 
 namespace newrl {
+
+    enum Result : Uint8 {
+        RESULT_ERR = 0,
+        RESULT_OK = 255
+    };
+
     const int SCREEN_H = 960;
     const int SCREEN_W = 1280;
     const int SCREEN_MARGIN_V = 160;
 
     const int CELL_DEFAULT_W = 40;
     const int CELL_DEFAULT_H = 80;
-    const int CELL_MAX_OBJECTS = 16;
+    const int CELL_MAX_OBJECTS = 512;
 
     const int LINE_DASH_PARTS = 7;
     const int LINE_DOT_PARTS = 8;
