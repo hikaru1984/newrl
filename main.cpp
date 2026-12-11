@@ -70,7 +70,8 @@ int main(int argc, char** argv) {
     newrl::Scene scene(win_w, win_h);
     point_t current_pos = {newrl::Scene::size_x / 2, newrl::Scene::size_y / 2, 0};
     scene.setFloorColor(current_pos, newrl::COLOR_CELCRI);
-    scene.setCellBoundary(current_pos, newrl::LINE_DOTTED, newrl::OPACITY_HALF);
+    scene.setCellFillColor(current_pos, newrl::COLOR_MALACHITE, newrl::OPACITY_HALF);
+    scene.setCellBoundary(current_pos, newrl::LINE_SOLID, newrl::OPACITY_FULL);
 
     SDL_Event e;
 
@@ -107,9 +108,11 @@ int main(int argc, char** argv) {
                             break;
                     }
                     if(current_pos != new_pos && scene.setFloorColor(new_pos, newrl::COLOR_CELCRI)) {
-                        scene.setFloorColor(current_pos, newrl::COLOR_DEFAULT_FLOOR);
-                        scene.setCellBoundary(new_pos, newrl::LINE_DOTTED, newrl::OPACITY_HIGH);
-                        scene.setCellBoundary(current_pos, newrl::LINE_NONE, newrl::OPACITY_FULL);
+                        scene.setCellFillColor(current_pos, newrl::COLOR_DEFAULT_NONE);
+                        //scene.setFloorColor(current_pos, newrl::COLOR_DEFAULT_FLOOR);
+                        scene.setCellFillColor(new_pos, newrl::COLOR_MALACHITE, newrl::OPACITY_HALF);
+                        scene.setCellBoundary(new_pos, newrl::LINE_SOLID, newrl::OPACITY_FULL);
+                        scene.setCellBoundary(current_pos, newrl::LINE_NONE, newrl::OPACITY_NONE);
                         current_pos = new_pos;
                     }
                     break;

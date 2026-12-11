@@ -64,74 +64,91 @@ namespace newrl {
             default:
                 return;
         }
-        cell.walls[index]->c = c;
+        cell.walls[index]->color = c;
+    }
+
+    void Scene::drawFill(const cell_t& cell) {
+        if (cell.fill_color.a == OPACITY_NONE)
+            return;
+        const int x = cell.origin.x * cell.w;
+        const int y = cell.origin.y * cell.w;
+        const int z = cell.origin.z * cell.h;
+        const int x1 = x + cell.w, y1 = y + cell.w, z1 = z + cell.h;
+        const point_t space[] = {{x, y, z}, {x1, y, z}, {x1, y1, z}, {x1, y1, z1}, {x, y1, z1}, {x, y, z1}};
+        const int index[] = {0, 1, 2, 0, 2, 3, 0, 3, 4, 0, 4, 5};
+        SDL_Vertex v[NO_TRIANGLES];
+        for (size_t i = 0; i < NO_TRIANGLES; ++i)
+            v[i] = { projection(space[i], screen_origin), cell.fill_color, {0.0f, 0.0f} };
+        SDL_RenderGeometry(ren, nullptr, v, NO_TRIANGLES, index, 12);
     }
 
     void Scene::drawSurface(const surface_t& surface) {
+        if (surface.color.a == OPACITY_NONE)
+            return;
         point_t space[NO_EDGES];
         corners(surface, space);
         SDL_FPoint pts[NO_EDGES];
-        for (size_t i = 0; i < NO_EDGES; ++i)
+        for(size_t i = 0; i < NO_EDGES; ++i)
             pts[i] = projection(space[i], screen_origin);
 
         SDL_Vertex v[NO_EDGES];
-        for (size_t i = 0; i < NO_EDGES; ++i)
-            v[i] = { pts[i], surface.c, {0.0f, 0.0f} };
+        for(size_t i = 0; i < NO_EDGES; ++i)
+            v[i] = { pts[i], surface.color, {0.0f, 0.0f} };
         const int index[6] = {0, 1, 2, 0, 2, 3};
         SDL_RenderGeometry(ren, nullptr, v, NO_EDGES, index, 6);
     }
 
     void Scene::drawBoundary(const surface_t& surface) {
-        if (surface.orientation != ORIENTATION_HORIZONTAL || surface.line == LINE_NONE)
+        if(surface.line == LINE_NONE)
             return;
         point_t space[NO_EDGES];
         corners(surface, space);
         SDL_FPoint pts[5];
-        for (size_t i = 0; i < NO_EDGES; ++i)
+        for(size_t i = 0; i < NO_EDGES; ++i)
             pts[i] = projection(space[i], screen_origin);
         pts[NO_EDGES] = pts[0];
-        drawEdges(pts, pts + 1, COLOR_DEFAULT_GREY, surface.line, surface.opacity);
+        drawEdges(pts, pts + 1, surface.color, surface.line, surface.line_opacity);
     }
 
     void Scene::drawBoundary(const cell_t& cell) {
-        if (cell.line == LINE_NONE)
+        if(cell.line == LINE_NONE)
             return;
         const int x = cell.origin.x * cell.w;
         const int y = cell.origin.y * cell.w;
         const int z = cell.origin.z * cell.h;
         const point_t space[NO_EDGES] = {{x, y, z}, {x + cell.w, y, z}, {x + cell.w, y + cell.w, z}, {x, y + cell.w, z}};
         SDL_FPoint base[NO_EDGES], top[NO_EDGES + 1];
-        for (size_t i = 0; i < NO_EDGES; ++i) {
+        for(size_t i = 0; i < NO_EDGES; ++i) {
             base[i] = projection(space[i], screen_origin);
             top[i] = {base[i].x, base[i].y - static_cast<float>(cell.h)};
         }
         top[NO_EDGES] = top[0];
-        drawEdges(base, top, COLOR_ANTHRACITE, cell.line, cell.opacity);
-        drawEdges(top, top + 1, COLOR_ANTHRACITE, cell.line, cell.opacity);
+        drawEdges(base, top, COLOR_ANTHRACITE, cell.line, cell.line_opacity);
+        drawEdges(top, top + 1, COLOR_ANTHRACITE, cell.line, cell.line_opacity);
     }
 
     void Scene::drawEdges(const SDL_FPoint a[NO_EDGES], const SDL_FPoint b[NO_EDGES], SDL_Color c, line_style_t line, opacity_t opacity) {
         SDL_SetRenderDrawColor(ren, c.r, c.g, c.b, opacity);
         switch (line) {
             case LINE_SOLID:
-                for (size_t i = 0; i < NO_EDGES; ++i)
+                for(size_t i = 0; i < NO_EDGES; ++i)
                     SDL_RenderDrawLineF(ren, a[i].x, a[i].y, b[i].x, b[i].y);
                 break;
             case LINE_DASHED:
-                for (size_t i = 0; i < NO_EDGES; ++i) {
+                for(size_t i = 0; i < NO_EDGES; ++i) {
                     const float dest_x = (b[i].x - a[i].x) / LINE_DASH_PARTS;
                     const float dest_y = (b[i].y - a[i].y) / LINE_DASH_PARTS;
-                    for (int j = 0; j < LINE_DASH_PARTS; j += 2)
+                    for(int j = 0; j < LINE_DASH_PARTS; j += 2)
                         SDL_RenderDrawLineF(ren, a[i].x + dest_x * j, a[i].y + dest_y * j,
                                 a[i].x + dest_x * (j + 1), a[i].y + dest_y * (j + 1));
                 }
                 break;
             case LINE_DOTTED: {
                 SDL_FPoint dots[(NO_EDGES) * LINE_DOT_PARTS];
-                for (size_t i = 0; i < NO_EDGES; ++i) {
+                for(size_t i = 0; i < NO_EDGES; ++i) {
                     const float dest_x = (b[i].x - a[i].x) / LINE_DOT_PARTS;
                     const float dest_y = (b[i].y - a[i].y) / LINE_DOT_PARTS;
-                    for (int j = 0; j < LINE_DOT_PARTS; ++j)
+                    for(int j = 0; j < LINE_DOT_PARTS; ++j)
                         dots[i * LINE_DOT_PARTS + j] = { a[i].x + dest_x * j, a[i].y + dest_y * j };
                 }
                 SDL_RenderDrawPointsF(ren, dots, (NO_EDGES) * LINE_DOT_PARTS);
@@ -144,17 +161,17 @@ namespace newrl {
 
     Scene::Scene(int screen_w, int screen_h) {
         cells.reserve(size_x * size_y * size_z);
-        for (int x = 0; x < size_x; ++x)
-            for (int y = 0; y < size_y; ++y)
-                for (int z = 0; z < size_z; ++z)
+        for(int x = 0; x < size_x; ++x)
+            for(int y = 0; y < size_y; ++y)
+                for(int z = 0; z < size_z; ++z)
                     cells.emplace_back(x, y, z);
 
-        for (auto& cell : cells) {
-            if (cell.origin.z == 0)
+        for(auto& cell : cells) {
+            if(cell.origin.z == 0)
                 addSurface(cell, 0, cell.floor_color);
-            if (cell.origin.x == 0)
+            if(cell.origin.x == 0)
                 addSurface(cell, 1, COLOR_DEFAULT_WALL_L);
-            if (cell.origin.y == size_y - 1)
+            if(cell.origin.y == size_y - 1)
                 addSurface(cell, 2, COLOR_DEFAULT_WALL_R);
         }
 
@@ -166,62 +183,114 @@ namespace newrl {
     }
 
     cell_t* Scene::at(point_t p) {
-        if (p.x < 0 || p.x >= size_x || p.y < 0 || p.y >= size_y || p.z < 0 || p.z >= size_z) {
+        if(p.x < 0 || p.x >= size_x || p.y < 0 || p.y >= size_y || p.z < 0 || p.z >= size_z) {
             debug_print("incorrect point");
             return nullptr;
         }
         return &cells[(p.x * size_y + p.y) * size_z + p.z];
     }
 
+    Uint8 Scene::setWallColor(point_t p, int index, SDL_Color c) {
+        cell_t* cell = at(p);
+        if(!cell) {
+            debug_print("cell doesn't exist");
+            return RESULT_ERR;
+        }
+        if(index < 0 || index > 5) {
+            debug_print("out of bonds");
+            return RESULT_ERR;
+        }
+        if(cell->walls[index])
+            cell->walls[index]->color = c;
+        return RESULT_OK;
+    }
+
     Uint8 Scene::setFloorColor(point_t p, SDL_Color c) {
         cell_t* cell = at(p);
-        if (!cell) {
+        if(!cell) {
             debug_print("cell doesn't exist");
             return RESULT_ERR;
         }
         cell->floor_color = c;
-        if (cell->walls[0])
-            cell->walls[0]->c = c;
+        if(cell->walls[0])
+            cell->walls[0]->color = c;
         return RESULT_OK;
     }
 
-    Uint8 Scene::setBoundary(point_t p, line_style_t line, opacity_t opacity) {
+    Uint8 Scene::setBoundary(point_t p, line_style_t line, opacity_t line_opacity) {
         cell_t* cell = at(p);
-        if (!cell || !cell->walls[0]) {
+        if(!cell || !cell->walls[0]) {
             debug_print("cell doesn't exist or doesn't have walls");
             return RESULT_ERR;
         }
         cell->walls[0]->line = line;
-        cell->walls[0]->opacity = opacity;
+        cell->walls[0]->line_opacity = line_opacity;
         return RESULT_OK;
     }
 
-    Uint8 Scene::setCellBoundary(point_t p, line_style_t line, opacity_t opacity) {
+    Uint8 Scene::setCellBoundary(point_t p, line_style_t line, opacity_t line_opacity) {
         cell_t* cell = at(p);
-        if (!cell) {
+        if(!cell) {
             debug_print("cell doesn't exist");
             return RESULT_ERR;
         }
         cell->line = line;
-        cell->opacity = opacity;
+        cell->line_opacity = line_opacity;
+        return RESULT_OK;
+    }
+
+    Uint8 Scene::setCellFillColor(point_t p, SDL_Color c) {
+        cell_t* cell = at(p);
+        if(!cell) {
+            debug_print("cell doesn't exist");
+            return RESULT_ERR;
+        }
+        for(int i : DRAW_ORDER_FRONT) {
+            if(c.a == OPACITY_NONE)             //delete front walls if fill is also removed
+                cell->walls[i].reset();
+            else if(!cell->walls[i])
+                addSurface(*cell, i, COLOR_DEFAULT_NONE);
+        }
+        cell->fill_color = c;
+        return RESULT_OK;
+    }
+
+    Uint8 Scene::setCellFillColor(point_t p, SDL_Color c, opacity_t opacity) {
+        cell_t* cell = at(p);
+        if(!cell) {
+            debug_print("cell doesn't exist");
+            return RESULT_ERR;
+        }
+        for(int i : DRAW_ORDER_FRONT) {
+            if(opacity == OPACITY_NONE)         //delete front walls if fill is also removed
+                cell->walls[i].reset();
+            else if(!cell->walls[i])
+                addSurface(*cell, i, COLOR_DEFAULT_NONE);
+        }
+        cell->fill_color = {c.r, c.g, c.b, opacity};
         return RESULT_OK;
     }
 
     void Scene::draw() {
-        if (!ren) return;
-        for (int x = 0; x < size_x; ++x)
-            for (int y = size_y - 1; y >= 0; --y)
-                for (int z = 0; z < size_z; ++z) {
+        if(!ren) return;
+        for(int x = 0; x < size_x; ++x)
+            for(int y = size_y - 1; y >= 0; --y)
+                for(int z = 0; z < size_z; ++z) {
                     cell_t* cell = at({x, y, z});
-                    for (int i : DRAW_ORDER)
-                        if (cell->walls[i]) drawSurface(*cell->walls[i]);
+                    for(int i : DRAW_ORDER_BACK)
+                        if(cell->walls[i]) drawSurface(*cell->walls[i]);
                 }
-        for (int x = 0; x < size_x; ++x)
-            for (int y = size_y - 1; y >= 0; --y)
-                for (int z = 0; z < size_z; ++z) {
+        for(int x = 0; x < size_x; ++x)
+            for(int y = size_y - 1; y >= 0; --y)
+                for(int z = 0; z < size_z; ++z) {
                     cell_t* cell = at({x, y, z});
-                    if (cell->walls[0]) drawBoundary(*cell->walls[0]);
+                    if(cell->walls[0]) drawBoundary(*cell->walls[0]);
                     drawBoundary(*cell);
+                    drawFill(*cell);
+                    for(int i : DRAW_ORDER_FRONT)
+                        if(cell->walls[i]) drawSurface((*cell->walls[i]));
+                    for(int i : DRAW_ORDER_FRONT)
+                        if(cell->walls[i]) drawBoundary((*cell->walls[i]));
                 }
     }
 
@@ -230,12 +299,12 @@ namespace newrl {
         cell_t* source_cell = at(source);
         cell_t* destination_cell = at(dest);
 
-        if(source_cell != nullptr) {
+        if(source_cell == nullptr) {
             debug_print("source_cell is nullptr");
             return RESULT_ERR;
         }
 
-        if(destination_cell != nullptr) {
+        if(destination_cell == nullptr) {
             debug_print("destination_cell is nullptr");
             return RESULT_ERR;
         }
@@ -261,6 +330,9 @@ namespace newrl {
     }
 
     void Scene::addCharacters() {
+        for(int i = 0; i < NO_CHARACTERS; i++) {
+            characters[i] = new Character();
+        }
     }
 
     Scene::Scene() {

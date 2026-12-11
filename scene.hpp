@@ -23,6 +23,7 @@ namespace newrl {
         SDL_FPoint screen_origin = {};
         void addCharacters();
         void addSurface(cell_t& cell, int index, SDL_Color c);
+        void drawFill(const cell_t& cell);
         void drawSurface(const surface_t& s);
         void drawBoundary(const surface_t& s);
         void drawBoundary(const cell_t& cell);
@@ -30,9 +31,12 @@ namespace newrl {
     public:
         Scene(int screen_w, int screen_h);
         cell_t* at(point_t p);
+        Uint8 setWallColor(point_t p, int index, SDL_Color c);
         Uint8 setFloorColor(point_t p, SDL_Color c);
         Uint8 setBoundary(point_t p, line_style_t line, opacity_t opacity);
-        Uint8 setCellBoundary(point_t p, line_style_t line, opacity_t opacity);
+        Uint8 setCellBoundary(point_t p, line_style_t line, opacity_t line_opacity);
+        Uint8 setCellFillColor(point_t p, SDL_Color c);
+        Uint8 setCellFillColor(point_t p, SDL_Color c, opacity_t opacity);
 
         void draw();
         Uint8 move(object_t* object, const point_t dest);

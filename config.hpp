@@ -17,7 +17,7 @@
 #define LINE_DOT_PARTS      8
 
 #define NO_EDGES            4
-#define NO_SURFACES         6
+#define NO_TRIANGLES        6
 #define NO_CHARACTERS       5
 
 namespace newrl {
@@ -27,7 +27,8 @@ namespace newrl {
         RESULT_OK = 255
     };
 
-    static const int DRAW_ORDER[6] = {0, 1, 2, 4, 5, 3};
+    static const int DRAW_ORDER_BACK[3] = {0, 1, 2};
+    static const int DRAW_ORDER_FRONT[3] = {4, 5, 3};
 
     const SDL_Color COLOR_DEFAULT_NONE = {0, 0, 0, 0};
     const SDL_Color COLOR_DEFAULT_GREY = {128, 128, 135, 255};

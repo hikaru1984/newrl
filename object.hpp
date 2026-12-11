@@ -2,12 +2,14 @@
 #define OBJECT_HPP
 
 #include <SDL2/SDL_pixels.h>
+#include <string>
 #include "point.hpp"
 
 namespace newrl {
 
     typedef class Object {
     public:
+        std::string name = "";
         point_t position;
         SDL_Color c;
     } object_t;
