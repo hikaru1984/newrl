@@ -68,28 +68,28 @@ namespace newrl {
     }
 
     void Scene::drawSurface(const surface_t& surface) {
-        point_t space[4];
+        point_t space[NO_EDGES];
         corners(surface, space);
-        SDL_FPoint pts[4];
-        for (size_t i = 0; i < 4; ++i)
+        SDL_FPoint pts[NO_EDGES];
+        for (size_t i = 0; i < NO_EDGES; ++i)
             pts[i] = projection(space[i], screen_origin);
 
-        SDL_Vertex v[4];
-        for (size_t i = 0; i < 4; ++i)
+        SDL_Vertex v[NO_EDGES];
+        for (size_t i = 0; i < NO_EDGES; ++i)
             v[i] = { pts[i], surface.c, {0.0f, 0.0f} };
         const int index[6] = {0, 1, 2, 0, 2, 3};
-        SDL_RenderGeometry(ren, nullptr, v, 4, index, 6);
+        SDL_RenderGeometry(ren, nullptr, v, NO_EDGES, index, 6);
     }
 
     void Scene::drawBoundary(const surface_t& surface) {
         if (surface.orientation != ORIENTATION_HORIZONTAL || surface.line == LINE_NONE)
             return;
-        point_t space[4];
+        point_t space[NO_EDGES];
         corners(surface, space);
         SDL_FPoint pts[5];
-        for (size_t i = 0; i < 4; ++i)
+        for (size_t i = 0; i < NO_EDGES; ++i)
             pts[i] = projection(space[i], screen_origin);
-        pts[4] = pts[0];
+        pts[NO_EDGES] = pts[0];
         drawEdges(pts, pts + 1, COLOR_DEFAULT_GREY, surface.line, surface.opacity);
     }
 
@@ -99,26 +99,26 @@ namespace newrl {
         const int x = cell.origin.x * cell.w;
         const int y = cell.origin.y * cell.w;
         const int z = cell.origin.z * cell.h;
-        const point_t space[4] = {{x, y, z}, {x + cell.w, y, z}, {x + cell.w, y + cell.w, z}, {x, y + cell.w, z}};
-        SDL_FPoint base[4], top[5];
-        for (size_t i = 0; i < 4; ++i) {
+        const point_t space[NO_EDGES] = {{x, y, z}, {x + cell.w, y, z}, {x + cell.w, y + cell.w, z}, {x, y + cell.w, z}};
+        SDL_FPoint base[NO_EDGES], top[NO_EDGES + 1];
+        for (size_t i = 0; i < NO_EDGES; ++i) {
             base[i] = projection(space[i], screen_origin);
             top[i] = {base[i].x, base[i].y - static_cast<float>(cell.h)};
         }
-        top[4] = top[0];
+        top[NO_EDGES] = top[0];
         drawEdges(base, top, COLOR_ANTHRACITE, cell.line, cell.opacity);
         drawEdges(top, top + 1, COLOR_ANTHRACITE, cell.line, cell.opacity);
     }
 
-    void Scene::drawEdges(const SDL_FPoint a[4], const SDL_FPoint b[4], SDL_Color c, line_style_t line, opacity_t opacity) {
+    void Scene::drawEdges(const SDL_FPoint a[NO_EDGES], const SDL_FPoint b[NO_EDGES], SDL_Color c, line_style_t line, opacity_t opacity) {
         SDL_SetRenderDrawColor(ren, c.r, c.g, c.b, opacity);
         switch (line) {
             case LINE_SOLID:
-                for (size_t i = 0; i < 4; ++i)
+                for (size_t i = 0; i < NO_EDGES; ++i)
                     SDL_RenderDrawLineF(ren, a[i].x, a[i].y, b[i].x, b[i].y);
                 break;
             case LINE_DASHED:
-                for (size_t i = 0; i < 4; ++i) {
+                for (size_t i = 0; i < NO_EDGES; ++i) {
                     const float dest_x = (b[i].x - a[i].x) / LINE_DASH_PARTS;
                     const float dest_y = (b[i].y - a[i].y) / LINE_DASH_PARTS;
                     for (int j = 0; j < LINE_DASH_PARTS; j += 2)
@@ -127,14 +127,14 @@ namespace newrl {
                 }
                 break;
             case LINE_DOTTED: {
-                SDL_FPoint dots[4 * LINE_DOT_PARTS];
-                for (size_t i = 0; i < 4; ++i) {
+                SDL_FPoint dots[(NO_EDGES) * LINE_DOT_PARTS];
+                for (size_t i = 0; i < NO_EDGES; ++i) {
                     const float dest_x = (b[i].x - a[i].x) / LINE_DOT_PARTS;
                     const float dest_y = (b[i].y - a[i].y) / LINE_DOT_PARTS;
                     for (int j = 0; j < LINE_DOT_PARTS; ++j)
                         dots[i * LINE_DOT_PARTS + j] = { a[i].x + dest_x * j, a[i].y + dest_y * j };
                 }
-                SDL_RenderDrawPointsF(ren, dots, 4 * LINE_DOT_PARTS);
+                SDL_RenderDrawPointsF(ren, dots, (NO_EDGES) * LINE_DOT_PARTS);
                 break;
             }
             default:

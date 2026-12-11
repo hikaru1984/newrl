@@ -3,23 +3,29 @@
 
 #include <SDL2/SDL_pixels.h>
 
+#define NEWRL_NAME          "newrl"
+
+#define SCREEN_H            960
+#define SCREEN_W            1280
+#define SCREEN_MARGIN_V     160
+
+#define CELL_DEFAULT_W      40
+#define CELL_DEFAULT_H      80
+#define CELL_MAX_OBJECTS    512
+
+#define LINE_DASH_PARTS     7
+#define LINE_DOT_PARTS      8
+
+#define NO_EDGES            4
+#define NO_SURFACES         6
+#define NO_CHARACTERS       5
+
 namespace newrl {
 
     enum Result : Uint8 {
         RESULT_ERR = 0,
         RESULT_OK = 255
     };
-
-    const int SCREEN_H = 960;
-    const int SCREEN_W = 1280;
-    const int SCREEN_MARGIN_V = 160;
-
-    const int CELL_DEFAULT_W = 40;
-    const int CELL_DEFAULT_H = 80;
-    const int CELL_MAX_OBJECTS = 512;
-
-    const int LINE_DASH_PARTS = 7;
-    const int LINE_DOT_PARTS = 8;
 
     static const int DRAW_ORDER[6] = {0, 1, 2, 4, 5, 3};
 

@@ -3,6 +3,7 @@
 
 #include <SDL2/SDL_render.h>
 #include <vector>
+#include "config.hpp"
 #include "cell.hpp"
 #include "object.hpp"
 #include "point.hpp"
@@ -18,14 +19,14 @@ namespace newrl {
         inline static SDL_Renderer* ren = nullptr;
     private:
         std::vector<cell_t> cells;
-        object_t* characters[5];
+        object_t* characters[NO_CHARACTERS];
         SDL_FPoint screen_origin = {};
         void addCharacters();
         void addSurface(cell_t& cell, int index, SDL_Color c);
         void drawSurface(const surface_t& s);
         void drawBoundary(const surface_t& s);
         void drawBoundary(const cell_t& cell);
-        void drawEdges(const SDL_FPoint a[4], const SDL_FPoint b[4], SDL_Color c, line_style_t line, opacity_t opacity);
+        void drawEdges(const SDL_FPoint a[NO_EDGES], const SDL_FPoint b[NO_EDGES], SDL_Color c, line_style_t line, opacity_t opacity);
     public:
         Scene(int screen_w, int screen_h);
         cell_t* at(point_t p);
