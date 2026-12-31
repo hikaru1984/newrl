@@ -1,4 +1,7 @@
+#include "SDL_stdinc.h"
 #include "cell.hpp"
+#include "object.hpp"
+#include "point.hpp"
 #include <SDL2/SDL.h>
 #include <SDL2/SDL_events.h>
 #include <SDL2/SDL_render.h>
@@ -68,10 +71,16 @@ int main(int argc, char** argv) {
     int win_w = 0, win_h = 0;
     SDL_GetWindowSize(win, &win_w, &win_h);
     newrl::Scene scene(win_w, win_h);
-    point_t current_pos = {newrl::Scene::size_x / 2, newrl::Scene::size_y / 2, 0};
-    scene.setFloorColor(current_pos, newrl::COLOR_CELCRI);
-    scene.setCellFillColor(current_pos, newrl::COLOR_MALACHITE, newrl::OPACITY_HALF);
-    scene.setCellBoundary(current_pos, newrl::LINE_SOLID, newrl::OPACITY_FULL);
+
+    /* TODO: use Scene::move function to change the characters position */
+    for(int i = 0; i < NO_CHARACTERS; i++) {
+        debug_print(scene.characters[i]->name);
+        scene.setFloorColor(scene.characters[i]->current_position, scene.characters[i]->c);
+        scene.setCellFillColor(scene.characters[i]->current_position, scene.characters[i]->c, newrl::OPACITY_HIGH);
+        scene.setCellBoundary(scene.characters[i]->current_position, newrl::LINE_DASHED, newrl::OPACITY_HIGH);
+    }
+    static int character_index = 0;
+    auto selected_character = scene.characters[0];
 
     SDL_Event e;
 
@@ -83,42 +92,72 @@ int main(int argc, char** argv) {
                     run = false;
                     break;
                 case SDL_KEYDOWN: {
-                    point_t new_pos = current_pos;
                     switch(e.key.keysym.scancode) {
                         case SDL_SCANCODE_Q:
                             run = false;
                             break;
+                        case SDL_SCANCODE_TAB:
+                            if(character_index >= 4) character_index = 0;
+                            if(character_index < 0)
+                                debug_print("something wrong with character index");
+                            selected_character = scene.characters[character_index++];
+                            break;
                         case SDL_SCANCODE_W:
                         case SDL_SCANCODE_UP:
-                            --new_pos.x;
+                            static const point_t new_pos_up =
+                                {selected_character->current_position.x - 1,
+                                 selected_character->current_position.y,
+                                 selected_character->current_position.z};
+                            if(scene.inside(new_pos_up))
+                                scene.move(selected_character, new_pos_up);
                             break;
                         case SDL_SCANCODE_S:
                         case SDL_SCANCODE_DOWN:
-                            ++new_pos.x;
+                            static const point_t new_pos_down =
+                                {selected_character->current_position.x + 1,
+                                 selected_character->current_position.y,
+                                 selected_character->current_position.z};
+                            if(scene.inside(new_pos_down))
+                                scene.move(selected_character, new_pos_down);
                             break;
                         case SDL_SCANCODE_A:
                         case SDL_SCANCODE_LEFT:
-                            --new_pos.y;
+                            static const point_t new_pos_left =
+                                {selected_character->current_position.x,
+                                 selected_character->current_position.y - 1,
+                                 selected_character->current_position.z};
+                            if(scene.inside(new_pos_left))
+                                scene.move(selected_character, new_pos_left);
                             break;
                         case SDL_SCANCODE_D:
                         case SDL_SCANCODE_RIGHT:
-                            ++new_pos.y;
+                            static const point_t new_pos_right =
+                                {selected_character->current_position.x,
+                                 selected_character->current_position.y + 1,
+                                 selected_character->current_position.z};
+                            if(scene.inside(new_pos_right))
+                                scene.move(selected_character, new_pos_right);
                             break;
                         default:
                             break;
                     }
-                    if(current_pos != new_pos && scene.setFloorColor(new_pos, newrl::COLOR_CELCRI)) {
-                        scene.setCellFillColor(current_pos, newrl::COLOR_DEFAULT_NONE);
-                        //scene.setFloorColor(current_pos, newrl::COLOR_DEFAULT_FLOOR);
-                        scene.setCellFillColor(new_pos, newrl::COLOR_MALACHITE, newrl::OPACITY_HALF);
-                        scene.setCellBoundary(new_pos, newrl::LINE_SOLID, newrl::OPACITY_FULL);
-                        scene.setCellBoundary(current_pos, newrl::LINE_NONE, newrl::OPACITY_NONE);
-                        current_pos = new_pos;
-                    }
-                    break;
                 }
                 default:
                     break;
+            }
+        }
+        for(int i = 0; i < NO_CHARACTERS; i++) {
+            newrl::object_t* character;
+            character = scene.characters[i];
+            if(character->previous_position != character->current_position) {
+                if(scene.setFloorColor(character->current_position, character->c)) {
+                    scene.setCellFillColor(character->current_position, character->c);
+                    scene.setCellFillColor(character->current_position, character->c, newrl::OPACITY_HIGH);
+                    scene.setCellBoundary(character->current_position, newrl::LINE_DASHED, newrl::OPACITY_HIGH);
+                    scene.setFloorColor(character->previous_position, newrl::COLOR_DEFAULT_FLOOR);
+                    scene.setCellFillColor(character->previous_position, newrl::COLOR_DEFAULT_NONE, newrl::OPACITY_NONE);
+                    scene.setCellBoundary(character->previous_position, newrl::LINE_NONE, newrl::OPACITY_NONE);
+                }
             }
         }
         SDL_SetRenderDrawColor(newrl::Scene::ren, newrl::COLOR_DEFAULT_NONE.r,

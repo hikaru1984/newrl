@@ -10,7 +10,8 @@ namespace newrl {
     typedef class Object {
     public:
         std::string name = "";
-        point_t position;
+        point_t previous_position;
+        point_t current_position;
         SDL_Color c;
     } object_t;
 

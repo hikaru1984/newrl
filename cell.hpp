@@ -71,16 +71,21 @@ namespace newrl {
     } surface_t;
 
     typedef class Cell : public Material {
+    private:
+        int object_idx;
+        int object_counter;
     public:
         const int w, h;
         std::unique_ptr<surface_t> walls[6];
         point_t origin;
         SDL_Color floor_color;
         object_t* objects[CELL_MAX_OBJECTS];
-        int object_count;
         line_style_t line;
         opacity_t line_opacity;
         SDL_Color fill_color;
+        object_t* addObject(object_t &object);
+        object_t* removeObject(object_t &object);
+        int getObjectsCount();
 
         Cell(int x, int y, int z);
     } cell_t;

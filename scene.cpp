@@ -160,6 +160,8 @@ namespace newrl {
     }
 
     Scene::Scene(int screen_w, int screen_h) {
+        addCharacters();
+
         cells.reserve(size_x * size_y * size_z);
         for(int x = 0; x < size_x; ++x)
             for(int y = 0; y < size_y; ++y)
@@ -182,9 +184,9 @@ namespace newrl {
                           (screen_h - (above + below)) / 2.0f + above };
     }
 
-    cell_t* Scene::at(point_t p) {
+    cell_t* Scene::at(const point_t p) {
         if(p.x < 0 || p.x >= size_x || p.y < 0 || p.y >= size_y || p.z < 0 || p.z >= size_z) {
-            debug_print("incorrect point");
+            debug_print("incorrect point: " << p.x << ", " << p.y << ", " << p.z );
             return nullptr;
         }
         return &cells[(p.x * size_y + p.y) * size_z + p.z];
@@ -246,7 +248,7 @@ namespace newrl {
             return RESULT_ERR;
         }
         for(int i : DRAW_ORDER_FRONT) {
-            if(c.a == OPACITY_NONE)             //delete front walls if fill is also removed
+            if(c.a == OPACITY_NONE)
                 cell->walls[i].reset();
             else if(!cell->walls[i])
                 addSurface(*cell, i, COLOR_DEFAULT_NONE);
@@ -262,7 +264,7 @@ namespace newrl {
             return RESULT_ERR;
         }
         for(int i : DRAW_ORDER_FRONT) {
-            if(opacity == OPACITY_NONE)         //delete front walls if fill is also removed
+            if(opacity == OPACITY_NONE)
                 cell->walls[i].reset();
             else if(!cell->walls[i])
                 addSurface(*cell, i, COLOR_DEFAULT_NONE);
@@ -294,8 +296,19 @@ namespace newrl {
                 }
     }
 
+    bool Scene::inside(const point_t p) {
+        if(p.x < 0 || p.x >= size_x)
+            return false;
+        if(p.y < 0 || p.y >= size_y)
+            return false;
+        if(p.z < 0 || p.z >= size_z)
+            return false;
+        return true;
+    }
+
     Uint8 Scene::move(object_t* object, const point_t dest) {
-        const point_t source = object->position;
+        debug_print("Scene::move");
+        const point_t source = object->current_position;
         cell_t* source_cell = at(source);
         cell_t* destination_cell = at(dest);
 
@@ -319,23 +332,40 @@ namespace newrl {
             return RESULT_ERR;
         }
 
+        debug_print("for(int i = 0; i < source_cell->object_count; i++ )");
         for(int i = 0; i < source_cell->object_count; i++ ) {
             if(source_cell->objects[i] == object) {
+                debug_print("if(source_cell->objects[i] == object)");
                 source_cell->objects[i] = source_cell->objects[--source_cell->object_count];
                 destination_cell->objects[destination_cell->object_count++] = object;
-                object->position = dest;
+                object->current_position = dest;
+                debug_print("object->current_position = {" << object->current_position.x << ", " << object->current_position.y << ", " << object->current_position.z << "}");
+                object->previous_position = source;
+                debug_print("object->current_position = {" << object->previous_position.x << ", " << object->previous_position.y << ", " << object->previous_position.z << "}");
             }
         }
         return RESULT_OK;
     }
 
     void Scene::addCharacters() {
-        for(int i = 0; i < NO_CHARACTERS; i++) {
-            characters[i] = new Character();
-        }
-    }
+        cell_t* character_cell = at({0,0,0});
+        characters[0] = new Character("Vēϑr", {0,0,0}, {0,0,0}, COLOR_CELCRI);
+        character_cell->addObject(characters[0]);
 
-    Scene::Scene() {
-        addCharacters();
+        character_cell = at({2,0,0});
+        characters[0] = new Character("Ānā", {2,0,0}, {2,0,0}, COLOR_MALACHITE);
+        character_cell->addObject(characters[1]);
+
+        character_cell = at({4,0,0});
+        characters[0] = new Character("Axša", {4,0,0}, {4,0,0}, COLOR_DARK_SANCTUARY);
+        character_cell->addObject(characters[2]);
+
+        character_cell = at({6,0,0});
+        characters[0] = new Character("Modžϑa", {6,0,0}, {6,0,0}, COLOR_BRANDYWINE);
+        character_cell->addObject(characters[3]);
+
+        character_cell = at({8,0,0});
+        characters[0] = new Character("Rahī", {8,0,0}, {8,0,0}, COLOR_BRONZE);
+        character_cell->addObject(characters[4]);
     }
 }

@@ -3,6 +3,7 @@
 
 #include <SDL2/SDL_render.h>
 #include <vector>
+#include "SDL_stdinc.h"
 #include "config.hpp"
 #include "cell.hpp"
 #include "object.hpp"
@@ -19,7 +20,6 @@ namespace newrl {
         inline static SDL_Renderer* ren = nullptr;
     private:
         std::vector<cell_t> cells;
-        object_t* characters[NO_CHARACTERS];
         SDL_FPoint screen_origin = {};
         void addCharacters();
         void addSurface(cell_t& cell, int index, SDL_Color c);
@@ -30,17 +30,17 @@ namespace newrl {
         void drawEdges(const SDL_FPoint a[NO_EDGES], const SDL_FPoint b[NO_EDGES], SDL_Color c, line_style_t line, opacity_t opacity);
     public:
         Scene(int screen_w, int screen_h);
-        cell_t* at(point_t p);
+        object_t* characters[NO_CHARACTERS];
+        cell_t* at(const point_t p);
+        bool inside(const point_t p);
         Uint8 setWallColor(point_t p, int index, SDL_Color c);
         Uint8 setFloorColor(point_t p, SDL_Color c);
         Uint8 setBoundary(point_t p, line_style_t line, opacity_t opacity);
         Uint8 setCellBoundary(point_t p, line_style_t line, opacity_t line_opacity);
         Uint8 setCellFillColor(point_t p, SDL_Color c);
         Uint8 setCellFillColor(point_t p, SDL_Color c, opacity_t opacity);
-
-        void draw();
         Uint8 move(object_t* object, const point_t dest);
-        Scene();
+        void draw();
     };
 
 }
